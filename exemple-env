@@ -1,0 +1,12 @@
+POSTGRES_USER=6q74i0
+POSTGRES_PASSWORD=xau_aFBXHvEb5TEpvtEtThKBmiwDOqvfhRQ52
+POSTGRES_HOST=us-east-1.sql.xata.sh
+POSTGRES_PORT=5432
+POSTGRES_DB=nic-delivery
+POSTGRES_SSLMODE=require
+ANTIGODATABASE_URL="postgresql://6q74i0:xau_aFBXHvEb5TEpvtEtThKBmiwDOqvfhRQ52@us-east-1.sql.xata.sh/nic-delivery:main?sslmode=require"
+SESSION_FILE_PATH=./session.json
+WHATSAPP_SESSION=./whatsapp-session.json
+EVOLUTION_API_KEY="1JJmJRU0v6bRLssfFbW2dX0jwbLOwG1W"
+EVOLUTION_API_URL="https://evolutionapi.cascatagrill.com.br"
+DATABASE_URL="postgres://postgres:lesado88@easypanel.cascatagrill.com.br:5433/nic-delivery?sslmode=disable"

@@ -1,0 +1,203 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id        String      @id @default(uuid())
+  nome      String
+  email     String?     @unique
+  password  String?
+  cpf       String?     @unique
+  telefone  String      @unique
+  tipo      TipoUsuario
+  status    Boolean?    @default(true)
+  conversas Conversa[]
+  endereco  Endereco?
+  mensagens Mensagem[]
+  pedidos   Pedido[]
+}
+
+model Endereco {
+  id          String   @id @default(uuid())
+  rua         String
+  numero      String?
+  complemento String?
+  bairro      String
+  cidade      String?
+  estado      String?
+  usuarioId   String   @unique
+  usuario     Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  pedidos     Pedido[]
+}
+
+model Produto {
+  id         String       @id @default(uuid())
+  nome       String
+  descricao  String?
+  precoVenda Decimal
+  precoCusto Decimal
+  unidade    String?
+  status     Boolean?     @default(true)
+  quantidade Decimal
+  deletedAt  DateTime?
+  itens      ItemPedido[]
+}
+
+model Pedido {
+  id             Int            @id @default(autoincrement())
+  enderecoId     String
+  usuarioId      String
+  valorTotal     Decimal
+  formaPagamento FormaPagamento
+  observacao     String?
+  dataPedido     DateTime
+  dataEntrega    DateTime?
+  dataSaida      DateTime?
+  pago           Boolean        @default(false)
+  status         StatusPedido
+  itens          ItemPedido[]
+  endereco       Endereco       @relation(fields: [enderecoId], references: [id], onDelete: Cascade)
+  usuario        Usuario        @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+}
+
+model ItemPedido {
+  id            Int     @id @default(autoincrement())
+  pedidoId      Int
+  produtoId     String
+  quantidade    Int
+  valorUnitario Decimal
+  pedido        Pedido  @relation(fields: [pedidoId], references: [id])
+  produto       Produto @relation(fields: [produtoId], references: [id])
+}
+
+model Caixa {
+  id         Int         @id @default(autoincrement())
+  saldo      Decimal
+  transacoes Transacao[]
+}
+
+model Transacao {
+  id             Int            @id @default(autoincrement())
+  descricao      String
+  observacao     String?
+  valor          Decimal
+  tipo           TipoTransacao
+  formaPagamento FormaPagamento
+  data           DateTime
+  pedidoId       Int?
+  caixaId        Int
+  caixa          Caixa          @relation(fields: [caixaId], references: [id])
+}
+
+model WhatsappSession {
+  id        String        @id @default(cuid())
+  sessionId String        @unique
+  status    StatusConexao
+  data      String
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@map("whatsapp_sessions")
+}
+
+model WhatsappConfig {
+  id          String   @id @default(cuid())
+  token       String
+  phoneNumber String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model EvolutionInstance {
+  id                    String   @id @default(cuid())
+  instanceName          String   @unique
+  number                String
+  instanceId            String
+  integration           String
+  status                String
+  inteligencia          String?
+  hash                  String
+  webhookWaBusiness     String?
+  accessTokenWaBusiness String?
+  settings              Json
+  webhook               Json
+  websocket             Json
+  rabbitmq              Json
+  sqs                   Json
+  isMain                Boolean  @default(false)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model Conversa {
+  id        String     @id @default(uuid())
+  messageId String
+  telefone  String     @unique
+  usuarioId String?
+  pushName  String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  usuario   Usuario?   @relation(fields: [usuarioId], references: [id])
+  mensagens Mensagem[]
+
+  @@index([usuarioId])
+}
+
+model Mensagem {
+  id         String       @id @default(uuid())
+  conteudo   String
+  tipo       TipoMensagem
+  conversaId String
+  metadata   Json?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  usuarioId  String?
+  conversa   Conversa     @relation(fields: [conversaId], references: [id])
+  Usuario    Usuario?     @relation(fields: [usuarioId], references: [id])
+
+  @@index([conversaId])
+}
+
+enum TipoUsuario {
+  CLIENTE
+  ENTREGADOR
+  ADMINISTRADOR
+}
+
+enum StatusPedido {
+  PENDENTE
+  EM_PREPARO
+  EM_ENTREGA
+  ENTREGUE
+  CANCELADO
+}
+
+enum FormaPagamento {
+  DINHEIRO
+  CARTAO
+  PIX
+  CORTESIA
+}
+
+enum TipoTransacao {
+  ENTRADA
+  SAIDA
+  CORTESIA
+}
+
+enum StatusConexao {
+  connected
+  disconnected
+  connecting
+}
+
+enum TipoMensagem {
+  RECEBIDA
+  ENVIADA
+}
